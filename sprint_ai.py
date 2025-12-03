@@ -8,9 +8,8 @@ openai.api_key = os.getenv("OPENAI_API_KEY")
 
 st.set_page_config(page_title="Jira Sprint Analyzer", page_icon="⚡")
 
-# -----------------------------
+
 # Helper: Jira API Functions
-# -----------------------------
 def jira_get(url, user, pwd):
     try:
         response = requests.get(
@@ -25,9 +24,7 @@ def jira_get(url, user, pwd):
     except Exception as e:
         return None, str(e)
 
-# -----------------------------
 # Streamlit State
-# -----------------------------
 if "authenticated" not in st.session_state:
     st.session_state.authenticated = False
 
@@ -40,9 +37,7 @@ if "username" not in st.session_state:
 if "password" not in st.session_state:
     st.session_state.password = ""
 
-# -----------------------------
 # PAGE 1: LOGIN
-# -----------------------------
 if not st.session_state.authenticated:
     st.title("⚡ Jira Sprint Analyzer - Login")
 
@@ -67,9 +62,8 @@ if not st.session_state.authenticated:
             st.rerun()
     st.stop()
 
-# -----------------------------
+
 # PAGE 2: SELECT PROJECT
-# -----------------------------
 st.title("📁 Select Project")
 
 projects_url = f"{st.session_state.base_url}/rest/api/2/project"
@@ -87,9 +81,8 @@ if not selected_project:
 
 project_key = project_list[selected_project]
 
-# -----------------------------
+
 # Load boards
-# -----------------------------
 all_boards = []
 start_at = 0
 max_results = 100
@@ -113,9 +106,8 @@ board_names = {b["name"]: b["id"] for b in all_boards}
 selected_board = st.selectbox("Choose Board", list(board_names.keys()))
 board_id = board_names[selected_board]
 
-# -----------------------------
+
 # PAGE 3: SELECT SPRINT
-# -----------------------------
 sprint_url = f"{st.session_state.base_url}/rest/agile/1.0/board/{board_id}/sprint"
 sprints, err = jira_get(sprint_url, st.session_state.username, st.session_state.password)
 
@@ -131,9 +123,8 @@ sprint_names = {s["name"]: s["id"] for s in sprints["values"]}
 selected_sprint = st.selectbox("Choose Sprint", list(sprint_names.keys()))
 sprint_id = sprint_names[selected_sprint]
 
-# -----------------------------
+
 # PAGE 4: FETCH, ANALYZE & AI
-# -----------------------------
 if st.button("Analyze Sprint"):
     st.write(f"🚀 Analyzing project *{selected_project}*, sprint *{selected_sprint}*…")
     
@@ -169,9 +160,8 @@ if st.button("Analyze Sprint"):
     df = pd.DataFrame(data)
     st.dataframe(df)
 
-    # -----------------------------
+   
     # ANALYSIS
-    # -----------------------------
     st.subheader("📊 Sprint Analysis")
     assignee_stats = df.groupby("Assignee")[["Original Estimate (h)", "Time Spent (h)"]].sum()
     st.write("### Workload per Assignee")
@@ -193,7 +183,7 @@ if st.button("Analyze Sprint"):
     st.write(f"⚡ Total Estimated Hours: {total_estimate:.1f}h")
     st.write(f"⏱ Total Time Spent: {total_spent:.1f}h")
 
-    # -----------------------------
+    
     # AI Sprint Analysis
     st.subheader("🤖 AI Sprint Insights")
     summary_text = f"""
@@ -211,7 +201,7 @@ Workload per Assignee:
 Issue Type Distribution:
 {type_counts.to_dict()}
 """
-    openai.api_key = "open ai token"
+    openai.api_key = "open AI key"
     try:
         response = openai.ChatCompletion.create(
             model="gpt-3.5-turbo",
